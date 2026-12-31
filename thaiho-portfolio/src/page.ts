@@ -24,4 +24,12 @@ document.querySelector("#copy")!.addEventListener("click", async () => {
 
 // The words are already on the page. The board joins them when it is ready, and is left out if 3D isn't available.
 const canvas = document.querySelector<HTMLCanvasElement>("#board")!;
-import("./scene/board").then(({ start }) => start(canvas)).then(() => { root.dataset.board = "on"; }).catch((e) => { console.warn("Showing the page without the 3D board:", e); canvas.remove(); });
+async function load(tries = 4): Promise<typeof import("./scene/board")> {
+  try { return await import("./scene/board"); }
+  catch (e) { // a download was cut off: wait a little longer each time, then ask again
+    if (tries <= 1) throw e;
+    await new Promise((r) => setTimeout(r, (5 - tries) * 700));
+    return load(tries - 1);
+  }
+}
+load().then(({ start }) => start(canvas)).then(() => { root.dataset.board = "on"; }).catch((e) => { console.warn("Showing the page without the 3D board:", e); canvas.remove(); });
