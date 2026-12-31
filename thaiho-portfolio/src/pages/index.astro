@@ -1,0 +1,75 @@
+---
+import "@fontsource/chakra-petch/500.css";
+import "@fontsource/chakra-petch/600.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "../styles/site.css";
+import { contacts, email, stops } from "../data";
+const projects = stops.filter((s) => s.made);
+const about = "Thai Ho builds software from bare metal to the browser. Explore the projects on a 3D circuit board.";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Thai Ho, software engineer</title>
+    <meta name="description" content={about} />
+    <meta property="og:title" content="Thai Ho, software engineer" />
+    <meta property="og:description" content={about} />
+    <meta property="og:image" content={new URL("/share.jpg", Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#1b0d3d" />
+    <link rel="canonical" href={Astro.site} />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <script is:inline>try { if (localStorage.lights === "off") document.documentElement.dataset.lights = "off"; } catch {}</script>
+  </head>
+  <body>
+    <a class="skip" href="#weather">Skip to projects</a>
+    <canvas id="board" aria-hidden="true"></canvas>
+    <header class="top">
+      <a class="name" href="#start">Thai Ho</a>
+      <nav aria-label="Main"><button type="button" popovertarget="projects">Projects</button><a href="#about">About</a><a href="#contact">Contact</a></nav>
+      <button class="switch" id="lights" type="button" aria-pressed="false"><span>Lights off</span><i aria-hidden="true"></i></button>
+    </header>
+    <div id="projects" popover role="dialog" aria-labelledby="projects-title">
+      <div class="sheet">
+        <div class="bar"><h2 id="projects-title">Projects</h2><button type="button" popovertarget="projects" popovertargetaction="hide">Close</button></div>
+        <ul>
+          {projects.map((s) => <li><a href={`#${s.id}`}><b>{s.title}</b><span>{s.made}</span></a></li>)}
+        </ul>
+      </div>
+    </div>
+    <main>
+      <section class="stop hero" id="start" data-stop>
+        <div class="intro">
+          <h1>From bare metal to the browser.</h1>
+          <p>I’m Thai Ho, a software engineer in Ho Chi Minh City. This board is what I’ve built. Scroll to send a signal through it, or go straight to a project.</p>
+          <button class="cta" type="button" popovertarget="projects">See all projects</button>
+        </div>
+      </section>
+      {stops.map((s) => (
+        <section class={`stop ${s.side}`} id={s.id} data-stop aria-labelledby={`${s.id}-title`}>
+          <div class="panel"><div class="inside">
+            <h2 id={`${s.id}-title`}>{s.title}</h2>
+            {s.when && <p class="when">{s.when}</p>}
+            {s.text.map((t) => <p>{t}</p>)}
+            {s.made && <p class="made"><b>Made with</b> {s.made}</p>}
+            {s.links && <ul class="links">{s.links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>}
+          </div></div>
+        </section>
+      ))}
+      <section class="stop end" id="contact" data-stop aria-labelledby="contact-title">
+        <div class="intro">
+          <h2 id="contact-title">Plug in.</h2>
+          <p>Questions, ideas, or a crate that needs sorting.</p>
+          <div class="mail"><a href={`mailto:${email}`} id="mail">{email}</a><button type="button" id="copy">Copy address</button><span role="status" id="copied"></span></div>
+          <ul class="links">{contacts.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
+        </div>
+      </section>
+    </main>
+    <script>
+      import "../page";
+    </script>
+  </body>
+</html>
